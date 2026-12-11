@@ -1,0 +1,36 @@
+# Render Blueprint: one click deploys the gateway, Postgres and Redis (Key Value).
+# Dashboard -> New -> Blueprint -> pick this repo. Then set the provider keys you have.
+services:
+  - type: web
+    name: llm-gateway
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: llm-gateway-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: llm-gateway-redis
+          property: connectionString
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: MOCK_LATENCY_MS
+        value: "60"
+
+  - type: keyvalue
+    name: llm-gateway-redis
+    plan: free
+    maxmemoryPolicy: volatile-lru
+    ipAllowList: []
+
+databases:
+  - name: llm-gateway-db
+    plan: free

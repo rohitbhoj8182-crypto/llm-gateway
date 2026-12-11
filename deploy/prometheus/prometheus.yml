@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: gateway
+    # Discover every replica behind the "gateway" service name.
+    dns_sd_configs:
+      - names: [gateway]
+        type: A
+        port: 8000
